@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block content %}\n<div class="auth-card">
+    <div class="brand centered"><span class="brand-icon">A</span><span>AttendEase</span></div>
+    <h1>{{ 'Create your account' if mode == 'register' else 'Welcome back' }}</h1>
+    <p class="muted">{{ 'AU student email accounts only.' if mode == 'register' else 'Sign in to your classroom.' }}</p>
+
+    <form method="post" class="stack-form">
+        {% if mode == 'register' %}
+        <label>Full name
+            <input name="name" required autocomplete="name" placeholder="Your full name">
+        </label>
+        <label>Roll number
+            <input name="roll_number" required placeholder="University roll number">
+        </label>
+        <label>Gender
+            <select name="gender" required>
+                <option value="Prefer not to say">Prefer not to say</option>
+                <option value="Female">Female</option>
+                <option value="Male">Male</option>
+                <option value="Other">Other</option>
+            </select>
+        </label>
+        <label>Account role
+            <select name="role" required>
+                <option value="student">Student</option>
+                <option value="cr">Class Representative (CR)</option>
+            </select>
+        </label>
+        {% endif %}
+        <label>Email address
+            <input type="email" name="email" required autocomplete="email" placeholder="rollnumber@au.edu.in" {% if mode == 'register' %}pattern=".+@au\.edu\.in" title="Only @au.edu.in addresses are accepted"{% endif %}>
+        </label>
+        <label>Password
+            <div class="password-field">
+                <input id="passwordInput" type="password" name="password" required minlength="8" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}" placeholder="{{ 'At least 8 characters' if mode == 'register' else 'Your password' }}">
+                <button type="button" class="password-toggle" onclick="togglePassword('passwordInput', this)">Show</button>
+            </div>
+        </label>
+        <button class="btn primary full">{{ 'Create account' if mode == 'register' else 'Sign in' }}</button>
+    </form>
+    <p class="auth-switch">{{ 'Already registered?' if mode == 'register' else 'New to AttendEase?' }} <a href="{{ url_for('auth.login' if mode == 'register' else 'auth.register') }}">{{ 'Sign in' if mode == 'register' else 'Create account' }}</a></p>
+</div>
+{% endblock %}

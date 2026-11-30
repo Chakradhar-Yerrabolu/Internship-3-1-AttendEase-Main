@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">CLASS & SECTION</div><h1>Classroom</h1><p>Join a section or manage your classroom as CR.</p></div></div>
+{% if classroom %}
+<section class="panel">
+    <div class="panel-head"><div><h2>{{ classroom.name }} — Section {{ classroom.section }}</h2><p>{{ 'Class Representative' if current_user.id == classroom.cr_user_id else 'Student member' }}</p></div></div>
+    {% if current_user.id == classroom.cr_user_id %}<div class="invite-code"><small>Class invitation code</small><strong>{{ classroom.invite_code }}</strong><p>Share this code with students. Requests appear below for approval.</p></div>{% endif %}
+    <div class="panel-head mt"><div><h2>Approved members</h2><p>{{ members|length }} member(s)</p></div></div>
+    <div class="member-list">{% for member in members %}<div class="member-row"><div><b>{{ member.user.name }}</b><small>{{ member.user.roll_number }} · {{ member.user.email }}</small></div><span class="pill">{{ member.role|upper }}</span></div>{% endfor %}</div>
+    {% if current_user.id == classroom.cr_user_id %}<div class="panel-head mt"><div><h2>Pending requests</h2><p>Accept students who requested to join using the invite code.</p></div></div>
+    {% if pending %}<div class="member-list">{% for member in pending %}<div class="member-row"><div><b>{{ member.user.name }}</b><small>{{ member.user.roll_number }} · {{ member.user.email }}</small></div><div class="actions"><form method="post" action="{{ url_for('classroom.approve', member_id=member.id) }}"><button class="btn primary small">Accept</button></form><form method="post" action="{{ url_for('classroom.reject', member_id=member.id) }}"><button class="btn danger-outline small">Decline</button></form></div></div>{% endfor %}</div>{% else %}<div class="empty compact"><p>No pending requests.</p></div>{% endif %}{% endif %}
+</section>
+{% else %}
+{% if my_pending %}<section class="panel"><h2>Join request pending</h2><p>Your request is waiting for the CR to accept it.</p></section>{% endif %}
+{% if current_user.role == 'cr' %}
+<section class="panel"><h2>Create your class / section</h2><p>As CR, create the classroom that students will join.</p><form method="post" class="form-grid"><label>Class name<input name="class_name" placeholder="3/4 B.Tech CSE" required></label><label>Section<input name="section" placeholder="A" required></label><button class="btn primary">Create classroom</button></form></section>
+{% else %}
+<section class="panel"><h2>Join a classroom</h2><p>Enter the invitation code shared by your CR. Your request will be pending until accepted.</p><form method="post" action="{{ url_for('classroom.join') }}" class="form-grid"><label>Invitation code<input name="invite_code" required placeholder="Enter class code"></label><button class="btn primary">Request to join</button></form></section>
+{% endif %}
+{% endif %}
+{% endblock %}

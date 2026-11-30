@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <div class="eyebrow">ATTENDANCE EXCEPTIONS</div>
+        <h1>Holidays</h1>
+        <p>Mark a date as a holiday in the morning or the previous day. All scheduled classes for that date will be skipped and excluded from attendance calculations.</p>
+    </div>
+</div>
+
+<div class="content-grid">
+    {% if cr %}<section class="panel">
+        <div class="panel-head">
+            <div>
+                <h2>Mark a holiday</h2>
+                <p>Choose the date and optionally enter a reason.</p>
+            </div>
+        </div>
+        <form method="post" class="form-grid">
+            <div class="field">
+                <label for="holiday_date">Holiday date</label>
+                <input id="holiday_date" name="holiday_date" type="date" required>
+            </div>
+            <div class="field">
+                <label for="note">Reason (optional)</label>
+                <input id="note" name="note" type="text" placeholder="College holiday, festival, etc.">
+            </div>
+            <button class="btn primary" type="submit">Mark date as holiday</button>
+        </form>
+    </section>{% endif %}
+
+    <section class="panel">
+        <div class="panel-head">
+            <div>
+                <h2>Upcoming and saved holidays</h2>
+                <p>Sundays are automatically treated as weekly holidays.</p>
+            </div>
+        </div>
+        <div class="class-list">
+            <article class="class-card">
+                <div class="class-main">
+                    <div class="class-top">
+                        <div>
+                            <h3>Every Sunday</h3>
+                            <p>Weekly holiday · No attendance is scheduled or counted</p>
+                        </div>
+                        <span class="status closed">Automatic</span>
+                    </div>
+                </div>
+            </article>
+            {% for holiday in holidays %}
+            <article class="class-card">
+                <div class="class-main">
+                    <div class="class-top">
+                        <div>
+                            <h3>{{ holiday.holiday_date.strftime('%A, %d %B %Y') }}</h3>
+                            <p>{{ holiday.note }}</p>
+                        </div>
+                        {% if cr %}<form method="post" action="{{ url_for('misc.delete_holiday', holiday_id=holiday.id) }}">
+                            <button class="btn danger-outline small" type="submit">Remove</button>
+                        </form>{% endif %}
+                    </div>
+                </div>
+            </article>
+            {% else %}
+            <div class="empty">
+                <h3>No additional holidays yet</h3>
+                <p>Use the form to mark a college holiday or day off.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

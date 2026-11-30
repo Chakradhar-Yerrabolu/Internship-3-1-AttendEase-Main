@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">CLASS SCHEDULE</div><h1>Timetable</h1><p>{{ "Manage the shared classroom schedule as CR." if cr else "View the timetable shared by your CR." }}</p></div></div>
+
+
+{% if cr %}
+<div class="content-grid">
+    <section class="panel">
+        <div class="panel-head">
+            <div>
+                <h2>Import timetable CSV</h2>
+
+                <p>Upload a CSV file or paste CSV values with day, subject, start_time, end_time, and optional room columns.</p>
+            </div>
+        </div>
+
+        <form class="upload-box" method="post" action="{{ url_for('timetable.upload') }}" enctype="multipart/form-data">
+            <div class="upload-icon">↑</div>
+
+            <b>Upload timetable CSV</b>
+
+            <small>CSV files only</small>
+
+            <input type="file" name="csv_file" accept=".csv,text/csv">
+
+            <label class="full-span">Or paste CSV values<textarea name="csv_text" rows="6" placeholder="day,subject,start_time,end_time,room&#10;Monday,DCCN,09:00,10:40,A03"></textarea></label>
+
+            <button class="btn primary">Review CSV timetable</button>
+        </form>
+
+        <div class="panel mt">
+            <h3>CSV format</h3>
+
+            <p>Use these column names in the first row. Time must use 24-hour format.</p>
+
+            <pre style="white-space:pre-wrap;overflow-wrap:anywhere">day,subject,start_time,end_time,room
+Monday,Data Structures,09:00,10:00,A101
+Monday,DBMS,10:00,11:00,A102
+Tuesday,Mathematics,09:00,10:00,B201
+Wednesday,Operating Systems,11:00,12:00,Lab 2</pre>
+
+            <a class="btn ghost small" href="{{ url_for('timetable.sample_csv') }}">Download sample CSV</a>
+        </div>
+
+
+        <div class="panel-head mt">
+            <div>
+                <h2>Subjects</h2>
+
+                <p>Set up subjects before adding timetable slots.</p>
+            </div>
+        </div>
+
+        <form class="inline-form" method="post" action="{{ url_for('timetable.add_subject') }}">
+            <input name="name" placeholder="Subject name" required>
+
+            <input name="code" placeholder="Code (optional)">
+
+            <input name="faculty" placeholder="Faculty (optional)">
+
+            <input name="color" type="color" value="#10b981">
+
+            <button class="btn primary">Add subject</button>
+        </form>
+
+        <div class="subject-chips">
+            {% for subject in subjects %}
+                <span class="subject-chip">
+                    <i style="background:{{ subject.color }}"></i>
+
+                    {{ subject.name }}
+
+                    {% if subject.code %}
+                        · {{ subject.code }}
+                    {% endif %}
+                </span>
+            {% else %}
+                <small>No subjects yet.</small>
+            {% endfor %}
+        </div>
+    </section>
+
+
+    <section class="panel">
+        <div class="panel-head">
+            <div>
+                <h2>Add timetable slot</h2>
+
+                <p>Recurring weekly class.</p>
+            </div>
+        </div>
+
+        <form method="post" action="{{ url_for('timetable.add_entry') }}" class="form-grid">
+            <label>
+                Subject
+
+                <select name="subject_id" required>
+                    {% for subject in subjects %}
+                        <option value="{{ subject.id }}">{{ subject.name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label>
+                Day
+
+                <select name="weekday">
+                    {% for day in ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] %}
+                        <option value="{{ loop.index0 }}">{{ day }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label>
+                Start time
+
+                <input type="time" name="start_time" required>
+            </label>
+
+            <label>
+                End time
+
+                <input type="time" name="end_time" required>
+            </label>
+
+            <label>
+                Room
+
+                <input name="room" placeholder="Room / lab">
+            </label>
+
+            <button class="btn primary full-span">Add schedule slot</button>
+        </form>
+    </section>
+</div>
+{% endif %}
+
+<section class="panel mt">
+    <div class="panel-head">
+        <div>
+            <h2>Weekly schedule entries</h2>
+
+            <p>Edit or remove slots whenever your timetable changes.</p>
+        </div>
+
+        <span class="pill">{{ entries|length }} slots</span>
+    </div>
+
+    {% if entries %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Day</th>
+                        <th>Subject</th>
+                        <th>Time</th>
+                        <th>Room</th>
+                        {% if cr %}<th>Actions</th>{% endif %}
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for entry in entries|sort(attribute='weekday') %}
+                        <tr>
+                            <td><b>{{ entry.day_name }}</b></td>
+
+                            <td>
+                                <span class="subject-dot" style="background:{{ entry.subject.color }}"></span>
+
+                                {{ entry.subject.name }}
+                            </td>
+
+                            <td>
+                                {{ entry.start_time.strftime('%I:%M %p') }} – {{ entry.end_time.strftime('%I:%M %p') }}
+                            </td>
+
+                            <td>{{ entry.room or '—' }}</td>
+
+                            {% if cr %}<td class="table-actions">
+                                <a class="btn ghost small" href="{{ url_for('timetable.edit_entry', id=entry.id) }}">Edit</a>
+
+                                <form method="post" action="{{ url_for('timetable.delete_entry', id=entry.id) }}" onsubmit="return confirm('Remove this timetable slot? Past attendance is retained.');">
+                                    <button class="btn danger-outline small">Remove</button>
+                                </form>
+                            </td>{% endif %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty compact">
+            <h3>No schedule slots yet</h3>
+
+            <p>Import a CSV or add subjects and schedule slots above.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

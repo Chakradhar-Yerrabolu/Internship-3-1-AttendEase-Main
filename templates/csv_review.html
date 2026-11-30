@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <div class="eyebrow">CSV IMPORT REVIEW</div>
+
+        <h1>Review timetable entries</h1>
+
+        <p>Verify every row before importing. You can edit the day, subject, time, and room.</p>
+    </div>
+</div>
+
+
+{% if draft.rows %}
+    <section class="panel">
+        <div class="panel-head">
+            <div>
+                <h2>{{ draft.rows|length }} timetable entries</h2>
+
+                <p>All imported values are editable below.</p>
+            </div>
+        </div>
+
+        <form method="post" class="form-grid">
+            {% for row in draft.rows %}
+                <div class="full-span" style="border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:8px">
+                    <b>Entry {{ loop.index }}</b>
+
+                    <div class="form-grid">
+                        <label>
+                            Day
+
+                            <select name="day_{{ loop.index0 }}">
+                                {% for day in ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] %}
+                                    <option value="{{ day }}" {% if row.day == day %}selected{% endif %}>{{ day }}</option>
+                                {% endfor %}
+                            </select>
+                        </label>
+
+                        <label>
+                            Subject
+
+                            <input name="subject_{{ loop.index0 }}" value="{{ row.subject }}" required>
+                        </label>
+
+                        <label>
+                            Start time
+
+                            <input type="time" name="start_{{ loop.index0 }}" value="{{ row.start }}" required>
+                        </label>
+
+                        <label>
+                            End time
+
+                            <input type="time" name="end_{{ loop.index0 }}" value="{{ row.end }}" required>
+                        </label>
+
+                        <label>
+                            Room
+
+                            <input name="room_{{ loop.index0 }}" value="{{ row.room }}" placeholder="Optional">
+                        </label>
+                    </div>
+                </div>
+            {% endfor %}
+
+            <button class="btn primary full-span">Confirm and import {{ draft.rows|length }} entries</button>
+        </form>
+    </section>
+{% endif %}
+
+
+<a class="btn ghost mt" href="{{ url_for('timetable.timetable') }}">Back to timetable</a>
+{% endblock %}

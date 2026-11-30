@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">CR CONTROL</div><h1>Mark class attendance</h1><p>Upload a one-column CSV of present roll numbers or paste roll numbers separated by commas, spaces, or new lines. All other approved students are marked absent.</p></div></div>
+<section class="panel">
+    <form method="post" enctype="multipart/form-data" class="stack-form">
+        <label>Class / schedule entry<select name="entry_id" required>{% for entry in entries %}<option value="{{ entry.id }}">{{ entry.day_name }} · {{ entry.subject.name }} · {{ entry.start_time.strftime('%H:%M') }}–{{ entry.end_time.strftime('%H:%M') }}{% if entry.kind == 'extra' %} · Extra class{% endif %}</option>{% endfor %}</select></label>
+        <label>Attendance date<input type="date" name="class_date" required value="{{ today if today else '' }}"></label>
+        <label>Upload CSV file<input type="file" name="present_csv" accept=".csv,text/csv"></label>
+        <label>Or paste CSV values<textarea name="present_rolls" rows="5" placeholder="32410661000&#10;32410661002&#10;32410661005"></textarea></label>
+        <div class="rule-card"><b>Roster count: {{ roster|length }} approved students</b><p>Only valid roll numbers from this classroom are accepted. Unlisted students will be marked absent. Existing attendance for this class/date will be updated.</p></div>
+        <button class="btn primary">Save attendance for the selected class</button>
+    </form>
+</section>
+{% endblock %}

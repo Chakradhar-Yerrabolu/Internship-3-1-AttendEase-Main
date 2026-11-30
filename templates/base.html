@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title or 'AttendEase' }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body data-theme="system">
+{% if current_user.is_authenticated %}
+<div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+        <div class="brand"><span class="brand-icon">A</span><span>AttendEase</span></div>
+        <div class="nav-label">WORKSPACE</div>
+        <nav>
+            <a href="{{ url_for('dashboard.dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard.dashboard' else '' }}">▦ <span>Dashboard</span></a>
+            <a href="{{ url_for('classroom.index') }}" class="{{ 'active' if request.endpoint.startswith('classroom.') else '' }}">▣ <span>Class / Section</span></a>
+            <a href="{{ url_for('timetable.timetable') }}" class="{{ 'active' if request.endpoint.startswith('timetable.') else '' }}">◷ <span>Timetable</span></a>
+            {% if current_user.role == 'cr' %}
+            <a href="{{ url_for('classroom.attendance_mark') }}">✓ <span>Mark Attendance</span></a>
+            <a href="{{ url_for('classroom.report') }}">▤ <span>Student Reports</span></a>
+            <a href="{{ url_for('misc.extra_class') }}">＋ <span>Extra Classes</span></a>
+            <a href="{{ url_for('misc.holidays') }}">☀ <span>Declare Holidays</span></a>
+            {% else %}
+            <a href="{{ url_for('attendance.history') }}">▤ <span>Attendance History</span></a>
+            <a href="{{ url_for('attendance.analytics') }}">◉ <span>My Analytics</span></a>
+            {% endif %}
+        </nav>
+        <div class="sidebar-bottom">
+            <a href="{{ url_for('misc.profile') }}">⚙ <span>Profile & Settings</span></a>
+            <a href="{{ url_for('auth.logout') }}">↪ <span>Sign out</span></a>
+        </div>
+    </aside>
+    <main class="main">
+        <header class="topbar">
+            <button class="icon-btn mobile-menu" onclick="document.getElementById('sidebar').classList.toggle('show')">☰</button>
+            <div><div class="eyebrow">{{ 'CLASS REPRESENTATIVE' if current_user.role == 'cr' else 'STUDENT WORKSPACE' }}</div><strong>{{ current_user.name }}</strong><small class="top-role">{{ current_user.roll_number }}</small></div>
+            <div class="theme-control"><label for="themeSelect">Theme</label><select id="themeSelect"><option value="system">System / Current</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+        </header>
+{% else %}
+<main class="public-main">
+{% endif %}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}<div class="flash-wrap">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}<button onclick="this.parentElement.remove()">×</button></div>{% endfor %}</div>{% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+</main>
+{% if current_user.is_authenticated %}</div>{% endif %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

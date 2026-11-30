@@ -1,16 +1,16 @@
 import os
-import shutil
-from pathlib import Path
 
-from sqlalchemy import inspect
+from pathlib import Path
 
 from flask import Flask
 
 from .extensions import db, login_manager
+
 from .models import User
 
 
 def create_app():
+
     base_dir = Path(__file__).resolve().parent.parent
 
     app = Flask(
@@ -20,23 +20,56 @@ def create_app():
         static_folder=str(base_dir / 'static')
     )
 
+    database_url = os.environ.get(
+        'DATABASE_URL',
+        'sqlite:///attendease.db'
+    )
+
+    if database_url.startswith('postgres://'):
+
+        database_url = database_url.replace(
+            'postgres://',
+            'postgresql://',
+            1
+        )
+
+    if database_url.startswith('postgresql://'):
+
+        database_url = database_url.replace(
+            'postgresql://',
+            'postgresql+psycopg://',
+            1
+        )
+
     app.config.update(
+
         SECRET_KEY=os.environ.get(
             'SECRET_KEY',
             'attendease-local-dev-secret-change-for-production'
         ),
-        SQLALCHEMY_DATABASE_URI='sqlite:///attendease.db',
+
+        SQLALCHEMY_DATABASE_URI=database_url,
+
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
-        UPLOAD_FOLDER=os.path.join(app.root_path, 'uploads'),
+
+        UPLOAD_FOLDER=os.path.join(
+            app.root_path,
+            'uploads'
+        ),
+
         MAX_CONTENT_LENGTH=5 * 1024 * 1024
     )
 
-    Path(app.config['UPLOAD_FOLDER']).mkdir(
+    Path(
+        app.config['UPLOAD_FOLDER']
+    ).mkdir(
         parents=True,
         exist_ok=True
     )
 
-    Path(app.instance_path).mkdir(
+    Path(
+        app.instance_path
+    ).mkdir(
         parents=True,
         exist_ok=True
     )
@@ -47,41 +80,37 @@ def create_app():
 
     @login_manager.user_loader
     def load_user(uid):
-        return db.session.get(User, int(uid))
+
+        return db.session.get(
+            User,
+            int(uid)
+        )
 
     from .routes.auth import bp as auth_bp
+
     from .routes.dashboard import bp as dashboard_bp
+
     from .routes.timetable import bp as timetable_bp
+
     from .routes.attendance import bp as attendance_bp
+
     from .routes.misc import bp as misc_bp
+
     from .routes.classroom import bp as classroom_bp
 
     app.register_blueprint(auth_bp)
+
     app.register_blueprint(dashboard_bp)
+
     app.register_blueprint(timetable_bp)
+
     app.register_blueprint(attendance_bp)
+
     app.register_blueprint(misc_bp)
+
     app.register_blueprint(classroom_bp)
 
     with app.app_context():
-        inspector = inspect(db.engine)
-        existing_tables = set(inspector.get_table_names())
-        required_tables = {'classroom', 'class_membership'}
-        required_user_columns = {'role', 'gender', 'roll_number'}
-        user_columns = {column['name'] for column in inspector.get_columns('user')} if 'user' in existing_tables else set()
-
-        needs_reset = bool(existing_tables) and (
-            not required_tables.issubset(existing_tables)
-            or not required_user_columns.issubset(user_columns)
-        )
-
-        if needs_reset:
-            database_file = Path(app.instance_path) / 'attendease.db'
-            if database_file.exists():
-                backup_file = database_file.with_name('attendease_pre_classroom_backup.sqlite')
-                shutil.copy2(database_file, backup_file)
-                print(f'Old database schema detected. Backup saved to: {backup_file}')
-            db.drop_all()
 
         db.create_all()
 

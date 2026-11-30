@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block content %}\n<div class="auth-card">
+{% block content %}<div class="auth-card">
     <div class="brand centered"><span class="brand-icon">A</span><span>AttendEase</span></div>
     <h1>{{ 'Create your account' if mode == 'register' else 'Welcome back' }}</h1>
     <p class="muted">{{ 'AU student email accounts only.' if mode == 'register' else 'Sign in to your classroom.' }}</p>
